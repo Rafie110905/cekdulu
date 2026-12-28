@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>CekDulu — Verifikasi Bukti Transfer Berbasis Agen AI</title>
+  <meta name="description" content="CekDulu membantu penjual online memverifikasi bukti transfer dan mutasi bank dengan prinsip Human-in-the-Loop. Agen hanya mengusulkan, penjual memutuskan.">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230d6e62'/%3E%3Cpath d='M20 33l8 8 16-18' fill='none' stroke='%23ffffff' stroke-width='6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="boot" class="boot-screen">
+    <div class="boot-spinner" aria-hidden="true"></div>
+    <p>Menyiapkan CekDulu…</p>
+  </div>
+
+  <!-- AUTH SCREEN -->
+  <section id="auth-screen" class="auth-wrap" hidden>
+    <div class="auth-grid">
+      <div class="auth-hero">
+        <div class="brand">
+          <span class="logo" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M9 12l2 2 4-4m5.6-4.1A12 12 0 0 1 12 22a12 12 0 0 1-8.6-16.1L12 2l8.6 3.9z"/></svg>
+          </span>
+          <div>
+            <h1>CekDulu</h1>
+            <span class="brand-sub">Cek dulu, baru kirim.</span>
+          </div>
+        </div>
+
+        <h2 class="hero-headline">Verifikasi transfer lebih cepat, <span class="hl">tanpa risiko salah kirim.</span></h2>
+        <p class="hero-copy">
+          Asisten verifikasi pembayaran untuk toko online &amp; UMKM. Menggabungkan pembacaan bukti berbasis AI dengan pencocokan kode deterministik dan kontrol penuh penjual.
+        </p>
+
+        <ol class="hero-steps">
+          <li>
+            <span class="step-num">01</span>
+            <div>
+              <strong>Unggah Bukti &amp; Mutasi</strong>
+              <p>Upload foto struk transfer (JPG/PNG/WEBP) dan impor CSV mutasi bank.</p>
+            </div>
+          </li>
+          <li>
+            <span class="step-num">02</span>
+            <div>
+              <strong>Agen AI Analisis &amp; Deteksi Duplikat</strong>
+              <p>Cek hash berkas, referensi ganda, selisih nominal, serta siapkan draf balasan.</p>
+            </div>
+          </li>
+          <li>
+            <span class="step-num">03</span>
+            <div>
+              <strong>Penjual Memutuskan (Human-in-the-Loop)</strong>
+              <p>Agen hanya mengusulkan. Status pesanan &amp; stok berubah hanya atas persetujuanmu.</p>
+            </div>
+          </li>
+        </ol>
+
+        <div class="hero-badges">
+          <span class="pill-badge">Status Ditentukan Kode</span>
+          <span class="pill-badge">Anti Bukti Ganda</span>
+          <span class="pill-badge">Jejak Audit Lengkap</span>
+        </div>
+      </div>
+
+      <div class="auth-card card">
+        <div class="auth-tabs" role="tablist" aria-label="Autentikasi">
+          <button type="button" role="tab" id="tab-login" aria-selected="true" class="active">Masuk</button>
+          <button type="button" role="tab" id="tab-register" aria-selected="false">Daftar Toko</button>
+        </div>
+
+        <div class="auth-head">
+          <h3 id="auth-title">Masuk ke Dasbor</h3>
+          <p id="auth-desc" class="mut">Gunakan akun toko terdaftar atau akun demo dari hasil seeding.</p>
+        </div>
+
+        <div id="auth-error" class="alert bad" role="alert" hidden></div>
+
+        <form id="auth-form" novalidate>
+          <div class="field">
+            <label for="auth-email">Email</label>
+            <input id="auth-email" name="email" type="email" autocomplete="email" placeholder="demo@cekdulu.test" value="demo@cekdulu.test" required>
+          </div>
+          <div class="field">
+            <label for="auth-pw">Kata sandi</label>
+            <div class="pw-wrap">
+              <input id="auth-pw" name="password" type="password" autocomplete="current-password" placeholder="Minimal 8 karakter" required>
+              <button type="button" id="toggle-pw" class="icon-btn" aria-label="Tampilkan kata sandi" title="Tampilkan kata sandi">
+                <svg viewBox="0 0 24 24"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg>
+              </button>
+            </div>
+          </div>
+          <button type="submit" id="auth-submit" class="btn primary lg full">Masuk</button>
+        </form>
+
+        <div class="auth-foot">
+          <p class="mut">Terhubung langsung ke backend PHP &amp; MySQL (sesi terproteksi cookie HttpOnly &amp; CSRF header).</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- APP SHELL -->
+  <div id="shell" class="shell" hidden>
+    <header class="mobile-bar">
+      <div class="brand sm">
+        <span class="logo sm" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><path d="M9 12l2 2 4-4m5.6-4.1A12 12 0 0 1 12 22a12 12 0 0 1-8.6-16.1L12 2l8.6 3.9z"/></svg>
+        </span>
+        <strong>CekDulu</strong>
+      </div>
+      <div class="mobile-bar-actions">
+        <button type="button" class="icon-btn theme-btn" data-action="theme" aria-label="Ganti tema" title="Ganti tema"></button>
+        <button type="button" class="icon-btn" data-action="logout" aria-label="Keluar" title="Keluar">
+          <svg viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4m7 14l5-5-5-5m5 5H9"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <aside class="sidebar" aria-label="Navigasi utama">
+      <div class="sidebar-top">
+        <div class="brand">
+          <span class="logo" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M9 12l2 2 4-4m5.6-4.1A12 12 0 0 1 12 22a12 12 0 0 1-8.6-16.1L12 2l8.6 3.9z"/></svg>
+          </span>
+          <div>
+            <div class="brand-name">CekDulu</div>
+            <div class="brand-sub">Cek dulu, baru kirim.</div>
+          </div>
+        </div>
+
+        <div class="account-chip">
+          <span class="avatar" id="user-avatar">D</span>
+          <div class="account-meta">
+            <strong id="user-email">demo@cekdulu.test</strong>
+            <span id="user-role" class="mut">Akun Toko</span>
+          </div>
+        </div>
+
+        <nav id="nav" class="nav" aria-label="Menu"></nav>
+      </div>
+
+      <div class="sidebar-bottom">
+        <div id="ai-status-pill" class="ai-pill">
+          <span class="dot"></span>
+          <span id="ai-status-text">Memeriksa AI…</span>
+        </div>
+        <div class="sidebar-actions">
+          <button type="button" class="btn ghost sm full theme-btn" data-action="theme"></button>
+          <button type="button" id="btn-reset-demo" class="btn ghost sm full" data-action="reset-demo" hidden>
+            <svg class="ico" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8m0-5v5h5"/></svg>
+            <span>Reset Demo</span>
+          </button>
+          <button type="button" class="btn ghost sm full danger-text" data-action="logout">
+            <svg class="ico" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4m7 14l5-5-5-5m5 5H9"/></svg>
+            <span>Keluar</span>
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <main class="content">
+      <header class="page-head">
+        <div>
+          <h2 id="page-title">Dasbor</h2>
+          <p id="page-subtitle" class="mut">Ringkasan verifikasi pembayaran &amp; kesiapan kirim toko.</p>
+        </div>
+        <div id="header-actions" class="page-actions"></div>
+      </header>
+
+      <div id="view" class="view"></div>
+    </main>
+
+    <nav id="bottom-nav" class="bottom-nav" aria-label="Menu seluler"></nav>
+  </div>
+
+  <!-- TOAST -->
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <!-- MODAL ROOT -->
+  <div id="modal-root" class="modal-backdrop" hidden>
+    <div id="modal-box" class="modal-box" role="dialog" aria-modal="true" aria-labelledby="modal-title"></div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
